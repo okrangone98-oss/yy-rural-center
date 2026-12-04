@@ -822,6 +822,42 @@
       color: #777;
     }
 
+    /* 이음터 강사 검색 헤더 */
+    .ieumteo-intro {
+      margin-bottom: 24px;
+    }
+
+    .ieumteo-eyebrow {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 5px 12px;
+      border: 1px solid #d0e4dd;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--primary);
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      line-height: 1.4;
+    }
+
+    .ieumteo-title {
+      margin-bottom: 8px;
+      font-size: clamp(1.45rem, 3vw, var(--h2));
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: var(--tracking-tight);
+      word-break: keep-all;
+    }
+
+    .ieumteo-desc {
+      max-width: 720px;
+      color: #555;
+      font-size: 1rem;
+      line-height: 1.78;
+      word-break: keep-all;
+    }
+
     /* 강사 - 가로 스크롤 */
     .teacher-filter {
       display: flex;
@@ -2749,6 +2785,21 @@
         margin-top: 32px !important;
         padding-top: 24px !important;
       }
+
+      .ieumteo-intro {
+        margin-bottom: 16px;
+      }
+
+      .ieumteo-eyebrow {
+        margin-bottom: 10px;
+        padding: 4px 10px;
+        font-size: .7rem;
+      }
+
+      .ieumteo-desc {
+        font-size: .92rem;
+        line-height: 1.7;
+      }
     }
 
     @media (min-width:1200px) {
@@ -3036,7 +3087,7 @@
   </section>
 
   <!-- 강사 이음터 (인트로 및 목록) -->
-  <section id="teachers"
+  <section id="teachers" aria-labelledby="teachers-title"
     style="padding: 100px 0; background: linear-gradient(180deg, #f5faf8 0%, #ffffff 100%); position: relative; overflow: hidden;">
     <!-- 장식용 배경 요소 -->
     <div
@@ -3044,6 +3095,14 @@
     </div>
 
     <div class="container" style="position: relative; z-index: 1;">
+      <div class="ieumteo-intro">
+        <p class="ieumteo-eyebrow">양양 이음터 · INSTRUCTOR SEARCH</p>
+        <h2 class="ieumteo-title" id="teachers-title">우리 동네 강사 찾기</h2>
+        <p class="ieumteo-desc">
+          분야나 키워드로 양양에서 활동하는 지역 강사님을 검색하고, 카드를 누르면 상세 프로필까지 확인할 수 있습니다.
+        </p>
+      </div>
+
       <iframe
         class="instructor-directory-frame"
         src="https://app.yycenter.kr/embed/instructors"
