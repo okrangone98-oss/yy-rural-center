@@ -645,8 +645,8 @@
         </div>
     </main>
 
-    <script src="./js/config.js"></script>
-    <script src="./js/utils/csvParser.js"></script>
+    <script src="assets/js/config.js?v=20261204"></script>
+    <script src="assets/js/utils.js?v=20261204"></script>
     <script>
         // URL에서 파라미터 가져오기 (?name=송주연)
         const urlParams = new URLSearchParams(window.location.search);
@@ -668,7 +668,7 @@
                 // 데이터에서 이름이 일치하는 강사 찾기
                 let teacherData = null;
                 for (let i = 1; i < rows.length; i++) {
-                    const rowNames = [headers.indexOf('성명'), headers.indexOf('성명(대표자)')];
+                    const rowNames = ['강사명', '성명', '이름'].map(key => headers.findIndex(h => h.includes(key)));
                     let rowName = '';
                     for (let idx of rowNames) {
                         if (idx >= 0 && rows[i][idx]) {
@@ -694,7 +694,7 @@
                 };
 
                 // UI 바인딩
-                const tName = getCol(['성명']) || teacherNameParam;
+                const tName = getCol(['강사명', '성명']) || teacherNameParam;
                 const tOrg = getCol(['소속', '단체', '농장']);
                 const tRole = getCol(['직위', '직함', '역할']);
                 const tField = getCol(['분야', '영역']);
