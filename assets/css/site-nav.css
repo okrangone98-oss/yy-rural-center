@@ -1,7 +1,9 @@
 /* ============================================================
    상단 메뉴 공통 스타일
-   - 홈(index) · 공지사항(notice) · Q&A(qna) · 강사 상세(teacher_detail)에서 동일하게 동작
-   - 모바일: index.html과 같은 알약(pill) 버튼 구조
+   - 홈(index) · 공지사항(notice) · Q&A(qna) · 강사 상세(teacher_detail)
+     · 활동영상(videos) · 활동영상 상세(video-detail)에서 동일하게 동작
+   - 프로그램 신청은 다른 일반 메뉴(홈·공지사항 등)와 똑같은 기본 버튼
+   - 모바일: 3열 균등 그리드, 모든 기본 메뉴 버튼이 같은 높이·패딩·글자 크기
    - 열림/닫힘 상태는 항상 is-open 클래스 하나로만 결정
      (터치 기기에서 손가락 탭 뒤 :hover 가 고정되어 메뉴가 닫히지 않던 문제 방지)
    ============================================================ */
@@ -20,29 +22,7 @@
   transition: background-color 0.2s, color 0.2s;
 }
 
-/* 데스크톱 공통 버튼(프로그램 신청 · 간편접수 · 공동체 관리시스템) ---------- */
-.nav-links .nav-enroll-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 12px;
-  border: 1px solid #086550;
-  border-radius: 12px;
-  background: #086550;
-  color: #fff !important;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.nav-links .nav-enroll-link:hover {
-  background: #086550 !important;
-  border-color: #086550;
-  color: #fff !important;
-}
-
+/* 데스크톱 공통 버튼(간편접수 · 공동체 관리시스템) ---------- */
 .nav-links .nav-community-link {
   display: inline-flex !important;
   align-items: center;
@@ -130,6 +110,14 @@
   }
 
   /* 2) 헤더 배치: 로고(왼쪽) · 햄버거(오른쪽) · 메뉴(아래 줄) ------------- */
+  /* 페이지마다 다른 좌우 여백을 홈(14px)과 똑같이 맞춥니다 */
+  header .container,
+  .nav.container {
+    box-sizing: border-box !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
   .nav {
     flex-wrap: wrap !important;
     flex-direction: row !important;
@@ -158,123 +146,161 @@
     cursor: pointer;
   }
 
+  /* 3) 메뉴판: 3열 균등 그리드 (모든 버튼 같은 폭·같은 높이) -------------- */
   .nav-links {
     order: 3;
     display: none !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-rows: 46px;
+    align-items: stretch !important;
+    justify-items: stretch !important;
     position: static !important;
     width: 100% !important;
     max-width: 100% !important;
-    gap: 8px 10px !important;
+    box-sizing: border-box !important;
+    gap: 8px !important;
     margin: 12px 0 0 !important;
     padding: 0 !important;
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
     overflow: visible !important;
+    font-size: 0.92rem !important;
+    letter-spacing: -0.02em !important;
   }
 
   .nav-links.is-mobile-open {
-    display: flex !important;
+    display: grid !important;
   }
 
-  .nav-links .dropdown {
+  .nav-links > .dropdown {
     position: relative !important;
-    display: inline-block !important;
+    display: block !important;
     width: auto !important;
+    min-width: 0 !important;
   }
 
-  /* 3) 알약 버튼 -------------------------------------------------------- */
-  .nav-links > a:not(.nav-community-link):not(.nav-enroll-link),
+  /* 기본 메뉴 버튼(홈·이음터·프로그램 신청·공지사항·아카이브·안내 & 정보) */
+  .nav-links > a:not(.nav-quick-link):not(.nav-community-link),
   .nav-links > .dropdown > .dropdown-trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 0;
-    border-radius: 999px;
-    background: #f4f6f3;
-    color: #333;
-    font: inherit;
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    text-decoration: none;
-    white-space: nowrap;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 46px !important;
+    padding: 0 8px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: #f4f6f3 !important;
+    color: #333 !important;
+    font: inherit !important;
+    font-size: 0.92rem !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.02em !important;
+    text-align: center !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    gap: 4px;
   }
 
-  .nav-links > a:not(.nav-community-link):not(.nav-enroll-link):hover,
+  .nav-links > a:not(.nav-quick-link):not(.nav-community-link):hover,
   .nav-links > .dropdown.is-open > .dropdown-trigger {
     background: #086550 !important;
     color: #fff !important;
   }
 
-  /* 프로그램 신청 (강조 버튼) */
-  .nav-links .nav-enroll-link {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    min-height: 44px;
-    padding: 10px 14px !important;
-    border: 1px solid #086550;
-    border-radius: 999px;
+  /* 간편접수: 두 칸 폭 · 이름과 설명을 두 줄로 (다른 버튼과 같은 높이) */
+  .nav-links > .nav-quick-link {
+    grid-column: span 2;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 46px !important;
+    padding: 4px 10px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: #f4f6f3 !important;
+    color: #333 !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    white-space: normal !important;
+    gap: 1px !important;
+    overflow: hidden !important;
+  }
+
+  .nav-links > .nav-quick-link:hover {
     background: #086550 !important;
     color: #fff !important;
-    font-size: 0.95rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    text-decoration: none;
-    white-space: nowrap;
   }
 
-  /* 간편접수 (설명 포함 두 줄) */
-  .nav-links .nav-quick-link {
-    display: flex !important;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    min-height: 44px;
-    padding: 8px 14px !important;
-    border-radius: 14px !important;
-    line-height: 1.25;
-    white-space: normal !important;
+  .nav-links > .nav-quick-link .nav-quick-label {
+    font-size: 0.9rem !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
   }
 
-  .nav-links .nav-quick-desc {
-    display: block;
-    font-size: 0.7rem;
-    font-weight: 400;
-    opacity: 0.75;
-    margin-top: 2px;
-    white-space: normal;
+  .nav-links > .nav-quick-link .nav-quick-desc {
+    display: block !important;
+    max-width: 100% !important;
+    font-size: 0.62rem !important;
+    font-weight: 400 !important;
+    line-height: 1.2 !important;
+    opacity: 0.72;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
 
-  /* 공동체 관리시스템 (아이콘 버튼) */
-  .nav-links .nav-community-link {
+  /* 공동체 관리시스템: 한 칸 · 자물쇠와 이름을 세로로 */
+  .nav-links > .nav-community-link {
     display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
-    padding: 0 !important;
-    border: 0;
-    border-radius: 50%;
-    background: #f4f6f3;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 1px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 46px !important;
+    padding: 4px 6px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: #f4f6f3 !important;
     color: #333 !important;
     font-size: 0 !important;
-    overflow: hidden;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
   }
 
-  .nav-links .nav-community-link svg {
-    width: 18px;
-    height: 18px;
-    display: block;
+  .nav-links > .nav-community-link:hover {
+    background: #086550 !important;
+    color: #fff !important;
+  }
+
+  .nav-links > .nav-community-link svg {
+    display: block !important;
+    flex: none;
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .nav-links > .nav-community-link .nav-community-label {
+    font-size: 0.6rem !important;
+    font-weight: 500 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.15 !important;
+    color: inherit !important;
   }
 
   /* 4) 서브메뉴 패널 (트리거 아래로 펼침, nav-fit.js가 좌우 잘림 보정) ---- */
@@ -352,5 +378,14 @@
 
   .nav-links .nested-content a {
     padding-left: 34px !important;
+  }
+}
+
+/* 아주 좁은 화면(≤360px)은 글자가 잘리지 않게 글자 크기만 살짝 줄입니다 */
+@media (max-width: 360px) {
+  .nav-links > a:not(.nav-quick-link):not(.nav-community-link),
+  .nav-links > .dropdown > .dropdown-trigger {
+    font-size: 0.86rem !important;
+    padding: 0 6px !important;
   }
 }
