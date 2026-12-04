@@ -3,15 +3,44 @@
    - 모바일(<=768px): 트리거 탭 → 열림, 같은 트리거 재탭 → 닫힘(토글)
                      다른 트리거 탭 → 기존 닫고 새로 열림, 바깥 탭/Esc → 닫힘
    - 데스크톱: hover 로 열림(각 페이지 CSS), data-href 가 있으면 클릭 시 이동
+   - 홈: 하위 메뉴는 그대로 쓰면서, 홈 버튼을 다시 누르면 대문으로 돌아갑니다.
+     · 데스크톱: 홈 클릭 → 대문(index.html#home), 홈 페이지면 맨 위 대문으로 스크롤
+     · 모바일: 첫 탭 → 하위 메뉴 열림, 메뉴가 열린 상태에서 재탭 → 대문으로 이동
+       (홈 페이지면 모바일 메뉴를 닫고 맨 위 대문으로 스크롤)
    - 홈(index) · 공지사항(notice) · Q&A(qna) · 강사 상세(teacher_detail) 공통 사용
    ============================================================ */
 (function () {
   'use strict';
 
   var MOBILE_MAX = 768;
+  var HOME_HREF = 'index.html#home';
 
   function isMobile() {
     return window.matchMedia('(max-width: ' + MOBILE_MAX + 'px)').matches;
+  }
+
+  function isHomePage() {
+    var path = (window.location.pathname || '').toLowerCase();
+    var file = path.slice(path.lastIndexOf('/') + 1);
+    return file === '' || file === 'index.html' || file === 'index.htm';
+  }
+
+  function scrollToTop() {
+    var reduceMotion = false;
+    try {
+      reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (error) {
+      reduceMotion = false;
+    }
+    if (reduceMotion) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+    } catch (error) {
+      window.scrollTo(0, 0);
+    }
   }
 
   function navOf() {
@@ -24,6 +53,11 @@
 
   function triggerOf(dropdown) {
     return dropdown.querySelector(':scope > .dropdown-trigger');
+  }
+
+  function isHomeTrigger(trigger) {
+    if (!trigger) return false;
+    return trigger.hasAttribute('data-nav-home') || trigger.getAttribute('aria-controls') === 'home-menu';
   }
 
   function setExpanded(dropdown, open) {
@@ -76,6 +110,29 @@
     }
   }
 
+  // 대문으로 돌아가기: 이미 홈이면 맨 위 대문으로, 다른 페이지면 index.html#home 으로
+  function goHome(trigger) {
+    var nav = navOf();
+    closeAll(null);
+    if (isMobile() && nav && nav.classList.contains('is-mobile-open')) setMobileMenu(false);
+    if (trigger && trigger.blur) trigger.blur();
+
+    if (isHomePage()) {
+      if (window.history && window.history.replaceState) {
+        try {
+          window.history.replaceState(null, '', '#home');
+        } catch (error) {
+          // file:// 등에서 실패해도 스크롤은 계속 진행
+        }
+      }
+      scrollToTop();
+      return;
+    }
+
+    var href = (trigger && trigger.getAttribute('data-href')) || HOME_HREF;
+    window.location.href = href;
+  }
+
   function init() {
     var nav = navOf();
     if (!nav) return;
@@ -95,6 +152,19 @@
       if (!trigger) return;
 
       trigger.addEventListener('click', function (event) {
+        // 홈: 하위 메뉴를 열어 쓰다가, 홈을 다시 누르면 대문으로 돌아갑니다.
+        if (isHomeTrigger(trigger)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (isMobile() && !dropdown.classList.contains('is-open')) {
+            closeAll(dropdown);
+            openDropdown(dropdown, true);
+            return;
+          }
+          goHome(trigger);
+          return;
+        }
+
         if (isMobile()) {
           event.preventDefault();
           event.stopPropagation(); // data-action 문서 핸들러보다 우선 (페이지 이동 대신 메뉴 열기)
