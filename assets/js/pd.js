@@ -2,13 +2,24 @@ window.PDModule = (function(){
   let PD = [];
   let currentYear = "2026";
   let currentProject = "전체";
+  const openKeys = new Set();
 
   function init(){
     const cfg = window.SHEET_CONFIG?.pd || {};
     if(!cfg["2026"] || cfg["2026"].startsWith("PASTE_")) currentYear = "2025";
 
     buildYearTabs();
+    bindAccordion();
     load(currentYear);
+  }
+
+  function esc(value){
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function buildYearTabs(){
@@ -131,44 +142,106 @@ window.PDModule = (function(){
     };
   }
 
+  function itemKey(p){
+    return (p.name || "") + "|" + (p.project || "");
+  }
+
+  function updateCount(count){
+    const badge=document.getElementById("pd-count");
+    if(!badge) return;
+    badge.textContent = count + "명";
+    badge.hidden = count <= 0;
+  }
+
   function renderCards(){
     const listEl=document.getElementById("pd-list");
     if(!listEl) return;
 
     const filtered = (currentProject==="전체") ? PD : PD.filter(p=>p.project===currentProject);
 
+    updateCount(filtered.length);
+
     if(!filtered.length){
-      listEl.innerHTML="<p style='color:#666;font-size:.9rem;'>등록된 PD가 없습니다.</p>";
+      listEl.innerHTML="<p class='pd-empty'>등록된 PD가 없습니다.</p>";
       return;
     }
 
     listEl.innerHTML="";
-    filtered.forEach(p=>{
-      const card=document.createElement("article");
-      card.className="teacher-card";
+    filtered.forEach((p, i)=>{
+      const key=itemKey(p);
+      const isOpen=openKeys.has(key);
+      const headId=`pd-head-${i}`;
+      const panelId=`pd-panel-${i}`;
 
-      const photoHtml = p.photo
-        ? `<img src="${p.photo}" alt="${p.name} 프로필" class="teacher-photo" />`
-        : `<div class="teacher-photo" style="display:flex;align-items:center;justify-content:center;background:#f1f1f1;border:2px solid #08655033;color:#666;font-weight:700;">
-             ${p.name.slice(0,1)}
-           </div>`;
+      const item=document.createElement("article");
+      item.className="pd-acc" + (isOpen ? " is-open" : "");
+      item.dataset.key=key;
 
-      const descText = (p.desc || "").length>120 ? (p.desc || "").slice(0,120)+"…" : (p.desc||"");
+      const thumbHtml = p.photo
+        ? `<img src="${esc(p.photo)}" alt="" loading="lazy" />`
+        : `<span class="pd-acc-initial">${esc((p.name||"?").slice(0,1))}</span>`;
 
-      card.innerHTML = `
-        ${photoHtml}
-        <div class="teacher-name">${p.name}</div>
-        <div class="teacher-role">${[p.project, p.role].filter(Boolean).join(" · ")}</div>
-        <div class="teacher-org">${p.area || ""}</div>
-        <p class="teacher-note">${descText}</p>
+      const roleLine = [p.project, p.role].filter(Boolean).join(" · ");
+      const descHtml = p.desc
+        ? esc(p.desc).replace(/\n+/g, "<br>")
+        : "소개 글이 아직 등록되지 않았습니다.";
+
+      const facts = [];
+      if(p.project) facts.push(`<div><dt>담당사업</dt><dd>${esc(p.project)}</dd></div>`);
+      if(p.area) facts.push(`<div><dt>활동지역</dt><dd>${esc(p.area)}</dd></div>`);
+      if(p.role) facts.push(`<div><dt>역할</dt><dd>${esc(p.role)}</dd></div>`);
+
+      item.innerHTML = `
+        <h4 class="pd-acc-title">
+          <button type="button" class="pd-acc-head" id="${headId}" aria-expanded="${isOpen ? "true" : "false"}" aria-controls="${panelId}">
+            <span class="pd-acc-thumb" aria-hidden="true">${thumbHtml}</span>
+            <span class="pd-acc-summary">
+              <span class="pd-acc-name">${esc(p.name)}</span>
+              <span class="pd-acc-role">${esc(roleLine)}</span>
+            </span>
+            ${p.area ? `<span class="pd-acc-area">${esc(p.area)}</span>` : ""}
+            <span class="pd-acc-chevron" aria-hidden="true">▾</span>
+          </button>
+        </h4>
+        <div class="pd-acc-panel" id="${panelId}" role="region" aria-labelledby="${headId}">
+          <div class="pd-acc-panel-in">
+            <div class="pd-acc-body">
+              <p class="pd-acc-desc${p.desc ? "" : " is-empty"}">${descHtml}</p>
+              <dl class="pd-acc-facts">${facts.join("")}</dl>
+            </div>
+          </div>
+        </div>
       `;
-      listEl.appendChild(card);
+      listEl.appendChild(item);
+    });
+  }
+
+  function bindAccordion(){
+    const listEl=document.getElementById("pd-list");
+    if(!listEl || listEl.dataset.accordionBound==="1") return;
+    listEl.dataset.accordionBound="1";
+
+    listEl.addEventListener("click",(e)=>{
+      const head=e.target.closest(".pd-acc-head");
+      if(!head || !listEl.contains(head)) return;
+
+      const item=head.closest(".pd-acc");
+      if(!item) return;
+
+      const willOpen=!item.classList.contains("is-open");
+      item.classList.toggle("is-open", willOpen);
+      head.setAttribute("aria-expanded", willOpen ? "true" : "false");
+
+      const key=item.dataset.key || "";
+      if(willOpen) openKeys.add(key);
+      else openKeys.delete(key);
     });
   }
 
   function renderError(msg){
     const listEl=document.getElementById("pd-list");
-    if(listEl) listEl.innerHTML = `<p style="color:#666;font-size:.9rem;">${msg}</p>`;
+    updateCount(0);
+    if(listEl) listEl.innerHTML = `<p class="pd-empty">${esc(msg)}</p>`;
   }
 
   return { init };
