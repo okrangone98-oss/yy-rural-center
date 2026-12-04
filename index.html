@@ -696,31 +696,393 @@
       line-height: 1.75;
     }
 
-    .about-values {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      margin-top: 16px;
-      padding: 22px 24px;
+    /* 핵심가치 — 모션 인포그래픽 */
+    .core-values {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      margin-top: 22px;
+      padding: clamp(30px, 4vw, 50px) clamp(22px, 4vw, 48px) clamp(36px, 4vw, 54px);
+      border-radius: 20px;
       color: #fff;
-      background: #17493b;
+      background:
+        radial-gradient(circle at 12% 6%, rgba(223, 241, 156, .16), transparent 44%),
+        radial-gradient(circle at 94% 98%, rgba(237, 88, 7, .20), transparent 48%),
+        linear-gradient(135deg, #0c4536 0%, #17493b 52%, #0b3a2e 100%);
+      box-shadow: 0 26px 54px rgba(8, 45, 35, .22);
     }
 
-    .about-values h3 {
-      flex: 0 0 auto;
-      font-size: 1rem;
+    .core-values::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(223, 241, 156, .16) 1px, transparent 1px);
+      background-size: 22px 22px;
+      -webkit-mask-image: radial-gradient(circle at 78% 30%, #000 0%, transparent 62%);
+      mask-image: radial-gradient(circle at 78% 30%, #000 0%, transparent 62%);
+      opacity: .55;
     }
 
-    .about-values-list {
+    .core-values-head {
+      position: relative;
+      z-index: 2;
       display: flex;
+      align-items: baseline;
       flex-wrap: wrap;
-      gap: 12px 28px;
+      gap: 4px 14px;
+    }
+
+    .core-values-eyebrow {
+      flex: 0 0 auto;
+      color: #dff19c;
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .3em;
+    }
+
+    .core-values-mark {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 3px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #dff19c, #ed5807);
+      transform: translateY(-4px);
+    }
+
+    .core-values-title {
+      width: 100%;
+      margin-top: 4px;
+      font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: var(--tracking-tight);
+    }
+
+    .core-values-flow {
+      position: relative;
+      z-index: 1;
+      margin-top: clamp(28px, 4vw, 42px);
+    }
+
+    .core-values-rail {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .core-values-rail svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .core-values-rail--h {
+      left: 0;
+      right: 0;
+      top: 46px;
+      height: 2px;
+    }
+
+    .core-values-rail--v {
+      display: block;
+      visibility: hidden;
+    }
+
+    .cv-rail-base {
+      fill: none;
+      stroke: rgba(223, 241, 156, .2);
+      stroke-width: 2px;
+      stroke-linecap: round;
+    }
+
+    .cv-rail-draw {
+      fill: none;
+      stroke-width: 2px;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1.2s cubic-bezier(.4, 0, .2, 1) .25s;
+    }
+
+    .cv-rail-spark {
+      fill: none;
+      stroke: #f6ffd0;
+      stroke-width: 3px;
+      stroke-linecap: round;
+      stroke-dashoffset: var(--cv-len, 600);
+      opacity: 0;
+      filter: drop-shadow(0 0 6px rgba(223, 241, 156, .95));
+    }
+
+    .core-values.is-live .cv-rail-spark {
+      opacity: 1;
+      animation: cv-spark-flow 4.6s linear 1.4s infinite;
+    }
+
+    @keyframes cv-spark-flow {
+      0% { stroke-dashoffset: var(--cv-len, 600); }
+      100% { stroke-dashoffset: calc(var(--cv-len, 600) * -.07); }
+    }
+
+    .core-values-list {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 0;
+      padding: 0;
       list-style: none;
     }
 
-    .about-values-list strong {
+    .core-value {
+      min-width: 0;
+      transition:
+        opacity .7s var(--ease-interaction),
+        transform .7s var(--ease-interaction),
+        filter .7s var(--ease-interaction);
+      transition-delay: calc(var(--cv-i, 0) * 120ms + 100ms);
+    }
+
+    .core-values--animate .core-value {
+      opacity: 0;
+      transform: translateY(22px) scale(.94);
+      filter: blur(8px);
+    }
+
+    .core-values--animate.is-live .core-value {
+      opacity: 1;
+      transform: none;
+      filter: blur(0);
+    }
+
+    .core-value-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 6px 6px 0;
+      border: 0;
+      border-radius: 16px;
+      color: inherit;
+      background: none;
+      font: inherit;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity .5s ease, filter .5s ease;
+    }
+
+    .core-value-badge {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 92px;
+      height: 92px;
+      border: 1px solid rgba(223, 241, 156, .42);
+      border-radius: 50%;
       color: #dff19c;
-      margin-right: 6px;
+      background:
+        radial-gradient(circle at 32% 26%, rgba(223, 241, 156, .22), rgba(11, 58, 46, .98) 70%),
+        #0d3c2f;
+      box-shadow:
+        inset 0 0 24px rgba(223, 241, 156, .1),
+        0 14px 28px rgba(0, 0, 0, .26);
+      transition:
+        transform .5s var(--ease-interaction),
+        box-shadow .5s ease,
+        border-color .45s ease,
+        color .45s ease,
+        background .45s ease;
+    }
+
+    .core-value-badge svg {
+      width: 44px;
+      height: 44px;
+    }
+
+    .core-value-badge::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border: 1px solid rgba(223, 241, 156, .6);
+      border-radius: 50%;
+      opacity: 0;
+      transform: scale(.9);
+      pointer-events: none;
+    }
+
+    .core-value-node:hover .core-value-badge {
+      transform: translateY(-3px);
+    }
+
+    .core-value.is-active .core-value-badge {
+      color: #0f3a2c;
+      border-color: #f0fbc4;
+      background:
+        radial-gradient(circle at 32% 26%, #f6ffd8, #cbec88 74%),
+        #dff19c;
+      box-shadow:
+        0 0 0 7px rgba(223, 241, 156, .14),
+        0 0 40px rgba(223, 241, 156, .45),
+        0 18px 32px rgba(0, 0, 0, .3);
+      transform: translateY(-4px) scale(1.05);
+    }
+
+    .core-value.is-active .core-value-badge::after {
+      animation: cv-badge-ping 2.8s ease-out infinite;
+    }
+
+    @keyframes cv-badge-ping {
+      0% { opacity: .75; transform: scale(.92); }
+      70%, 100% { opacity: 0; transform: scale(1.3); }
+    }
+
+    .core-values-flow.has-active .core-value:not(.is-active) .core-value-node {
+      opacity: .58;
+      filter: saturate(.75);
+    }
+
+    .core-value-text {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .core-value-index {
+      color: #f2a271;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .24em;
+      line-height: 1.4;
+    }
+
+    .core-value-word {
+      position: relative;
+      color: #fff;
+      font-size: clamp(1.3rem, 2.3vw, 1.72rem);
+      font-weight: 800;
+      letter-spacing: .14em;
+      line-height: 1.2;
+      transition: color .45s ease;
+    }
+
+    .core-value-word::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -3px;
+      width: 100%;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #dff19c, #ed5807);
+      transform: translateX(-50%) scaleX(0);
+      transform-origin: center;
+      transition: transform .55s var(--ease-interaction);
+    }
+
+    .core-value.is-active .core-value-word {
+      color: #f4ffcb;
+    }
+
+    .core-value.is-active .core-value-word::after {
+      transform: translateX(-50%) scaleX(1);
+    }
+
+    .core-value-ko {
+      color: rgba(255, 255, 255, .74);
+      font-size: .95rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .core-values--animate .core-value {
+        opacity: 1;
+        transform: none;
+        filter: none;
+      }
+
+      .core-value,
+      .core-value-node,
+      .core-value-badge,
+      .core-value-badge::after,
+      .core-value-word,
+      .core-value-word::after,
+      .cv-rail-draw,
+      .cv-rail-spark {
+        transition: none;
+      }
+      .core-value.is-active .core-value-badge::after {
+        animation: none;
+      }
+
+      .cv-rail-spark {
+        display: none;
+      }
+
+      .cv-rail-draw {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .core-values {
+        padding: 30px 20px 32px;
+        border-radius: 18px;
+      }
+
+      .core-values-rail--h {
+        visibility: hidden;
+      }
+
+      .core-values-rail--v {
+        visibility: visible;
+        left: 29px;
+        top: 34px;
+        bottom: 34px;
+        width: 2px;
+      }
+
+      .core-values-list {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .core-value-node {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 4px 2px 4px 0;
+        text-align: left;
+      }
+
+      .core-value-badge {
+        flex: 0 0 auto;
+        width: 60px;
+        height: 60px;
+      }
+
+      .core-value-badge svg {
+        width: 28px;
+        height: 28px;
+      }
+
+      .core-value-text {
+        align-items: flex-start;
+        padding-top: 3px;
+      }
+
+      .core-value-word {
+        font-size: 1.3rem;
+      }
+
+      .core-value-ko {
+        font-size: .9rem;
+      }
     }
 
     /* ====== 주요 사업 가로 스크롤 카드 ====== */
@@ -2620,11 +2982,6 @@
         min-height: 0;
       }
 
-      .about-values {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
       .teacher-submit-grid {
         grid-template-columns: 1fr;
       }
@@ -3001,13 +3358,99 @@
           </article>
         </div>
 
-        <div class="about-values">
-          <h3>핵심가치</h3>
-          <ul class="about-values-list" aria-label="센터 핵심가치">
-            <li><strong>FUN</strong> 즐거움</li>
-            <li><strong>UP</strong> 성장</li>
-            <li><strong>NETWORK</strong> 소통</li>
-          </ul>
+        <div class="core-values" aria-labelledby="core-values-title">
+          <div class="core-values-head">
+            <span class="core-values-eyebrow">CORE VALUES</span>
+            <span class="core-values-mark" aria-hidden="true"></span>
+            <h3 class="core-values-title" id="core-values-title">핵심가치</h3>
+          </div>
+
+          <div class="core-values-flow" data-core-values>
+            <div class="core-values-rail core-values-rail--h" aria-hidden="true">
+              <svg viewBox="0 0 100 2" preserveAspectRatio="none" focusable="false">
+                <defs>
+                  <linearGradient id="cvRailGradH" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#dff19c"></stop>
+                    <stop offset=".62" stop-color="#c6eca6"></stop>
+                    <stop offset="1" stop-color="#f0945c"></stop>
+                  </linearGradient>
+                </defs>
+                <path class="cv-rail-base" d="M16.7 1H83.3" pathLength="1"></path>
+                <path class="cv-rail-draw" d="M16.7 1H83.3" pathLength="1" stroke="url(#cvRailGradH)" vector-effect="non-scaling-stroke"></path>
+                <path class="cv-rail-spark" d="M16.7 1H83.3" pathLength="1" vector-effect="non-scaling-stroke"></path>
+              </svg>
+            </div>
+
+            <div class="core-values-rail core-values-rail--v" aria-hidden="true">
+              <svg viewBox="0 0 2 100" preserveAspectRatio="none" focusable="false">
+                <defs>
+                  <linearGradient id="cvRailGradV" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#dff19c"></stop>
+                    <stop offset=".62" stop-color="#c6eca6"></stop>
+                    <stop offset="1" stop-color="#f0945c"></stop>
+                  </linearGradient>
+                </defs>
+                <path class="cv-rail-base" d="M1 1.6V98.4" pathLength="1"></path>
+                <path class="cv-rail-draw" d="M1 1.6V98.4" pathLength="1" stroke="url(#cvRailGradV)" vector-effect="non-scaling-stroke"></path>
+                <path class="cv-rail-spark" d="M1 1.6V98.4" pathLength="1" vector-effect="non-scaling-stroke"></path>
+              </svg>
+            </div>
+
+            <ul class="core-values-list" aria-label="센터 핵심가치">
+              <li class="core-value" style="--cv-i:0">
+                <button type="button" class="core-value-node" aria-label="FUN 즐거움">
+                  <span class="core-value-badge" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                      <circle cx="24" cy="24" r="15"></circle>
+                      <path d="M16.6 27.4c1.8 2.9 4.4 4.4 7.4 4.4s5.6-1.5 7.4-4.4"></path>
+                      <path d="M18.6 19.6v.01"></path>
+                      <path d="M29.4 19.6v.01"></path>
+                    </svg>
+                  </span>
+                  <span class="core-value-text">
+                    <span class="core-value-index" aria-hidden="true">01</span>
+                    <span class="core-value-word">FUN</span>
+                    <span class="core-value-ko">즐거움</span>
+                  </span>
+                </button>
+              </li>
+              <li class="core-value" style="--cv-i:1">
+                <button type="button" class="core-value-node" aria-label="UP 성장">
+                  <span class="core-value-badge" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                      <path d="M11 36h26"></path>
+                      <path d="M14 30.5l7-7 5.4 5.4L37 16"></path>
+                      <path d="M30.4 16H37v6.6"></path>
+                    </svg>
+                  </span>
+                  <span class="core-value-text">
+                    <span class="core-value-index" aria-hidden="true">02</span>
+                    <span class="core-value-word">UP</span>
+                    <span class="core-value-ko">성장</span>
+                  </span>
+                </button>
+              </li>
+              <li class="core-value" style="--cv-i:2">
+                <button type="button" class="core-value-node" aria-label="NETWORK 소통">
+                  <span class="core-value-badge" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                      <circle cx="24" cy="12.5" r="4.4"></circle>
+                      <circle cx="11.5" cy="33" r="4.4"></circle>
+                      <circle cx="36.5" cy="33" r="4.4"></circle>
+                      <path d="M21.7 16.4L14.2 28.6"></path>
+                      <path d="M26.3 16.4l7.5 12.2"></path>
+                      <path d="M15.9 33h16.2"></path>
+                    </svg>
+                  </span>
+                  <span class="core-value-text">
+                    <span class="core-value-index" aria-hidden="true">03</span>
+                    <span class="core-value-word">NETWORK</span>
+                    <span class="core-value-ko">소통</span>
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -3019,7 +3462,6 @@
       <h2 class="section-title">주요 사업</h2>
       <p class="section-sub">
         양양군 농촌활성화지원센터의 핵심 사업을 한눈에 볼 수 있습니다.
-        카테고리를 선택하고 왼쪽·오른쪽으로 스크롤하며 살펴보세요.
       </p>
 
       <!-- 연도 탭 (2026 / 2025 아카이브) -->
@@ -3900,6 +4342,128 @@
       }, { threshold: .55 });
 
       headings.forEach((heading) => observer.observe(heading));
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const flow = document.querySelector("[data-core-values]");
+      if (!flow) return;
+
+      const panel = flow.closest(".core-values") || flow;
+      const items = Array.from(flow.querySelectorAll(".core-value"));
+      const buttons = items.map((item) => item.querySelector(".core-value-node"));
+      const drawPaths = Array.from(flow.querySelectorAll(".cv-rail-draw"));
+      const sparkPaths = Array.from(flow.querySelectorAll(".cv-rail-spark"));
+      const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const AUTOPLAY_MS = 3200;
+
+      let activeIndex = -1;
+      let pinnedIndex = -1;
+      let autoplayTimer = null;
+      let inView = false;
+
+      function prepRails() {
+        drawPaths.forEach((path) => {
+          const length = path.getTotalLength();
+          if (!length) return;
+          path.style.strokeDasharray = `${length}`;
+          path.style.strokeDashoffset = `${length}`;
+        });
+        sparkPaths.forEach((path) => {
+          const length = path.getTotalLength();
+          if (!length) return;
+          path.style.setProperty("--cv-len", `${length}`);
+          path.style.strokeDasharray = `${length * .045} ${length}`;
+        });
+      }
+
+      function drawRails() {
+        drawPaths.forEach((path) => {
+          path.style.strokeDashoffset = "0";
+        });
+      }
+
+      function setActive(index) {
+        activeIndex = index;
+        items.forEach((item, i) => item.classList.toggle("is-active", i === index));
+        flow.classList.toggle("has-active", index >= 0);
+      }
+
+      function stopAutoplay() {
+        if (autoplayTimer === null) return;
+        window.clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+
+      function startAutoplay() {
+        stopAutoplay();
+        if (reduceMotionQuery.matches || pinnedIndex >= 0 || !inView) return;
+        autoplayTimer = window.setInterval(() => {
+          if (document.hidden) return;
+          setActive((activeIndex + 1) % items.length);
+        }, AUTOPLAY_MS);
+      }
+
+      buttons.forEach((button, index) => {
+        if (!button) return;
+        button.addEventListener("mouseenter", () => setActive(index));
+        button.addEventListener("focus", () => {
+          stopAutoplay();
+          setActive(index);
+        });
+        button.addEventListener("click", () => {
+          pinnedIndex = pinnedIndex === index ? -1 : index;
+          if (pinnedIndex === -1) {
+            startAutoplay();
+            return;
+          }
+          stopAutoplay();
+          setActive(index);
+        });
+      });
+
+      flow.addEventListener("mouseleave", () => {
+        if (pinnedIndex >= 0) {
+          setActive(pinnedIndex);
+          return;
+        }
+        startAutoplay();
+      });
+
+      if (!reduceMotionQuery.matches) panel.classList.add("core-values--animate");
+      prepRails();
+      if (reduceMotionQuery.matches) drawRails();
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          inView = entry.isIntersecting;
+          if (entry.isIntersecting) {
+            panel.classList.add("is-live");
+            drawRails();
+            if (activeIndex < 0 && !reduceMotionQuery.matches) {
+              setActive(pinnedIndex >= 0 ? pinnedIndex : 0);
+            }
+            startAutoplay();
+          } else {
+            stopAutoplay();
+          }
+        });
+      }, { threshold: .35 });
+      revealObserver.observe(flow);
+
+      reduceMotionQuery.addEventListener?.("change", () => {
+        const reduce = reduceMotionQuery.matches;
+        panel.classList.toggle("core-values--animate", !reduce);
+        panel.classList.add("is-live");
+        if (reduce) {
+          stopAutoplay();
+          setActive(pinnedIndex);
+          drawRails();
+        } else {
+          startAutoplay();
+        }
+      });
     })();
   </script>
 
