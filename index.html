@@ -588,6 +588,7 @@
       border: 1px solid #dcebd7;
       border-radius: var(--radius);
       background: #eff8d8;
+      cursor: pointer;
     }
 
     .about-statement--vision {
@@ -616,6 +617,62 @@
       font-size: clamp(1.35rem, 2.4vw, 2rem);
       line-height: 1.5;
       letter-spacing: var(--tracking-tight);
+    }
+
+    /* 미션·비전 글자 흩날림 효과 */
+    .text-vaporize-word {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .text-vaporize-letter {
+      position: relative;
+      display: inline-block;
+      vertical-align: bottom;
+    }
+
+    .text-vaporize-glyph {
+      display: block;
+      will-change: transform;
+    }
+
+    .text-vaporize-particle {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .text-vaporize.is-vaporizing .text-vaporize-glyph {
+      animation: vaporize-glyph .88s ease-in-out var(--vapor-delay) both;
+    }
+
+    .text-vaporize.is-vaporizing .text-vaporize-particle {
+      animation: vaporize-particle .88s ease-out var(--vapor-delay) both;
+    }
+
+    @keyframes vaporize-glyph {
+      0%, 22% { opacity: 1; filter: blur(0); transform: translate(0, 0) scale(1); }
+      48%, 58% { opacity: .08; filter: blur(5px); transform: translate(var(--vapor-x), var(--vapor-y)) scale(.9); }
+      100% { opacity: 1; filter: blur(0); transform: translate(0, 0) scale(1); }
+    }
+
+    @keyframes vaporize-particle {
+      0%, 20% { opacity: 0; transform: translate(0, 0) scale(.5); }
+      42% { opacity: .8; }
+      70%, 100% { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) scale(1.15); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .text-vaporize.is-vaporizing .text-vaporize-glyph,
+      .text-vaporize.is-vaporizing .text-vaporize-particle {
+        animation: none;
+      }
     }
 
     .about-goals-wrap {
@@ -2941,12 +2998,12 @@
       <div class="about-top-grid">
         <article class="about-statement">
           <span class="about-eyebrow">MISSION</span>
-          <h3>주민이 지역의 변화를 함께 기획하고 실행할 수 있도록 지원합니다.</h3>
+          <h3 class="text-vaporize">주민이 지역의 변화를 함께 기획하고 실행할 수 있도록 지원합니다.</h3>
         </article>
 
         <article class="about-statement about-statement--vision">
           <span class="about-eyebrow">VISION</span>
-          <h3>주민이 주도하고 공동체가 성장하는 지속가능한 양양</h3>
+          <h3 class="text-vaporize">주민이 주도하고 공동체가 성장하는 지속가능한 양양</h3>
         </article>
       </div>
 
@@ -3781,6 +3838,94 @@
       reduceMotionQuery.addEventListener?.("change", startAutoplay);
       renderCoverflow();
       startAutoplay();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const headings = document.querySelectorAll(".text-vaporize");
+      const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (!headings.length || reduceMotionQuery.matches) return;
+
+      function buildLetters(heading) {
+        const label = heading.textContent.trim();
+        heading.textContent = "";
+        heading.setAttribute("aria-label", label);
+
+        label.split(" ").forEach((word, wordIndex, words) => {
+          const wordElement = document.createElement("span");
+          wordElement.className = "text-vaporize-word";
+          wordElement.setAttribute("aria-hidden", "true");
+
+          Array.from(word).forEach((letter) => {
+            const letterElement = document.createElement("span");
+            const glyph = document.createElement("span");
+            letterElement.className = "text-vaporize-letter";
+            glyph.className = "text-vaporize-glyph";
+            glyph.textContent = letter;
+            letterElement.style.setProperty("--vapor-x", `${Math.round(Math.random() * 10 - 5)}px`);
+            letterElement.style.setProperty("--vapor-y", `${Math.round(-8 - Math.random() * 10)}px`);
+            letterElement.append(glyph);
+
+            for (let i = 0; i < 3; i += 1) {
+              const particle = document.createElement("span");
+              particle.className = "text-vaporize-particle";
+              particle.style.setProperty("--particle-x", `${Math.round(Math.random() * 24 - 12)}px`);
+              particle.style.setProperty("--particle-y", `${Math.round(-10 - Math.random() * 20)}px`);
+              letterElement.append(particle);
+            }
+
+            wordElement.append(letterElement);
+          });
+
+          heading.append(wordElement);
+          if (wordIndex < words.length - 1) heading.append(" ");
+        });
+      }
+
+      function playVaporize(heading) {
+        if (heading.dataset.vaporizing === "true") return;
+        const letters = Array.from(heading.querySelectorAll(".text-vaporize-letter"));
+        if (!letters.length) return;
+        const order = letters.map((_, index) => index);
+
+        for (let i = order.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+
+        order.forEach((letterIndex, delayIndex) => {
+          letters[letterIndex].style.setProperty("--vapor-delay", `${delayIndex * 20}ms`);
+        });
+
+        heading.dataset.vaporizing = "true";
+        heading.classList.remove("is-vaporizing");
+        void heading.offsetWidth;
+        heading.classList.add("is-vaporizing");
+
+        window.setTimeout(() => {
+          heading.classList.remove("is-vaporizing");
+          heading.dataset.vaporizing = "false";
+        }, 880 + (letters.length - 1) * 20 + 160);
+      }
+
+      headings.forEach((heading) => {
+        buildLetters(heading);
+        const card = heading.closest(".about-statement");
+        if (!card) return;
+        card.addEventListener("mouseenter", () => playVaporize(heading));
+        card.addEventListener("click", () => playVaporize(heading));
+      });
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          playVaporize(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: .55 });
+
+      headings.forEach((heading) => observer.observe(heading));
     })();
   </script>
 
