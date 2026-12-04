@@ -112,13 +112,82 @@
       font-size: 1.12rem;
       letter-spacing: var(--tracking-tight);
       white-space: nowrap;
+      text-decoration: none;
+      color: inherit;
     }
 
     .logo-prefix {
       color: var(--text);
     }
 
-    .logo-name { color: #086550; }
+    .logo-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      letter-spacing: var(--tracking-tight);
+      line-height: 1.1;
+    }
+
+    .logo-switch-viewport {
+      position: relative;
+      display: block;
+      height: 1.15em;
+      min-width: 1ch;
+      overflow: hidden;
+    }
+
+    .logo-switch-slot {
+      position: absolute;
+      top: 0;
+      left: 0;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(-115%);
+      filter: blur(4px);
+      transition:
+        transform .58s cubic-bezier(.2, .8, .2, 1),
+        opacity .42s ease,
+        filter .42s ease;
+      will-change: transform, opacity, filter;
+    }
+
+    .logo-switch-slot.is-active {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .logo-switch-slot.is-entering {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .logo-switch-slot.is-leaving {
+      opacity: 0;
+      transform: translateY(115%);
+      filter: blur(4px);
+    }
+
+    .logo-switch-slot[data-tone="rural"] {
+      color: #086550;
+    }
+
+    .logo-switch-slot[data-tone="agri"] {
+      color: #ed5807;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo-switch-slot {
+        transition: none;
+        transform: translateY(0);
+        filter: none;
+      }
+
+      .logo-switch-slot:not(.is-active) {
+        opacity: 0;
+      }
+    }
 
     .mobile-menu-btn {
       display: none;
@@ -2687,9 +2756,14 @@
 
   <header>
     <div class="container nav">
-      <a class="logo" href="#home" aria-label="양양군 농촌활성화지원센터 홈">
-        <span class="logo-prefix">양양군</span>
-        <span class="logo-name">농촌활성화지원센터</span>
+      <a class="logo" id="site-logo" href="#home" aria-label="양양군 농촌활성화지원센터 홈">
+        <span class="logo-prefix" aria-hidden="true">양양군</span>
+        <span class="logo-switch" aria-hidden="true">
+          <span class="logo-switch-viewport" id="logo-switch-viewport">
+            <span class="logo-switch-slot is-active" id="logo-switch-slot-a" data-tone="rural">농촌활성화지원센터</span>
+            <span class="logo-switch-slot" id="logo-switch-slot-b" data-tone="agri">농업기술센터</span>
+          </span>
+        </span>
       </a>
       <nav class="nav-links" id="primary-navigation" aria-label="주요 메뉴">
         <div class="dropdown">
@@ -3414,6 +3488,94 @@
   <script src="assets/js/data-actions.js?v=20260728a" defer></script>
 
   <script src="assets/js/home-film.js?v=20261128" defer></script>
+
+  <script>
+    (function () {
+      const brand = document.getElementById("site-logo");
+      const viewport = document.getElementById("logo-switch-viewport");
+      const slots = [
+        document.getElementById("logo-switch-slot-a"),
+        document.getElementById("logo-switch-slot-b")
+      ];
+      if (!brand || !viewport || slots.some((slot) => !slot)) return;
+
+      const labels = [
+        { text: "농촌활성화지원센터", tone: "rural" },
+        { text: "농업기술센터", tone: "agri" }
+      ];
+      const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let activeSlotIndex = 0;
+      let activeLabelIndex = 0;
+      let isAnimating = false;
+
+      function applyLabel(slot, label, isActive) {
+        slot.textContent = label.text;
+        slot.dataset.tone = label.tone;
+        slot.className = isActive ? "logo-switch-slot is-active" : "logo-switch-slot";
+      }
+
+      function syncAriaLabel(label) {
+        brand.setAttribute("aria-label", `양양군 ${label.text} 홈`);
+      }
+
+      function updateViewportWidth() {
+        const width = Math.max(...slots.map((slot) => slot.scrollWidth));
+        if (width > 0) {
+          viewport.style.width = `${Math.ceil(width)}px`;
+        }
+      }
+
+      function switchLogoText() {
+        if (isAnimating) return;
+
+        const nextLabelIndex = (activeLabelIndex + 1) % labels.length;
+        const activeSlot = slots[activeSlotIndex];
+        const nextSlotIndex = (activeSlotIndex + 1) % slots.length;
+        const nextSlot = slots[nextSlotIndex];
+        const nextLabel = labels[nextLabelIndex];
+
+        applyLabel(nextSlot, nextLabel, false);
+        updateViewportWidth();
+        syncAriaLabel(nextLabel);
+
+        if (reduceMotionQuery.matches) {
+          applyLabel(activeSlot, labels[activeLabelIndex], false);
+          applyLabel(nextSlot, nextLabel, true);
+          activeSlotIndex = nextSlotIndex;
+          activeLabelIndex = nextLabelIndex;
+          return;
+        }
+
+        isAnimating = true;
+
+        requestAnimationFrame(() => {
+          activeSlot.classList.add("is-leaving");
+          nextSlot.classList.add("is-entering");
+        });
+
+        window.setTimeout(() => {
+          applyLabel(activeSlot, labels[activeLabelIndex], false);
+          applyLabel(nextSlot, nextLabel, true);
+          activeSlotIndex = nextSlotIndex;
+          activeLabelIndex = nextLabelIndex;
+          isAnimating = false;
+        }, 620);
+      }
+
+      applyLabel(slots[0], labels[0], true);
+      applyLabel(slots[1], labels[1], false);
+      syncAriaLabel(labels[0]);
+      updateViewportWidth();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateViewportWidth).catch(() => { });
+      }
+      window.addEventListener("resize", updateViewportWidth);
+      reduceMotionQuery.addEventListener?.("change", updateViewportWidth);
+
+      window.setInterval(switchLogoText, 5000);
+    })();
+  </script>
 
   <script>
     (function () {
