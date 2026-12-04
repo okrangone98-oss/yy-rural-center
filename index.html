@@ -3108,31 +3108,6 @@
     }
 
     @media (max-width: 640px) {
-      #pd-list {
-        grid-template-columns: minmax(0, 1fr) !important;
-        grid-template-rows: none;
-        grid-auto-flow: row;
-        grid-auto-columns: auto;
-        overflow: visible;
-        gap: 16px !important;
-      }
-
-      #pd-list .teacher-card {
-        min-width: 0;
-        height: auto;
-        padding: 20px !important;
-        gap: 6px;
-        overflow-wrap: anywhere;
-      }
-
-      #pd-list .teacher-photo {
-        width: 72px !important;
-        height: 72px !important;
-        flex-shrink: 0;
-      }
-
-      #pd-list .teacher-note { margin: 4px 0 0; }
-
       #teachers {
         padding: 32px 0 !important;
       }
@@ -3177,6 +3152,7 @@
   </style>
   <link rel="stylesheet" href="assets/css/video-navigation.css" />
   <link rel="stylesheet" href="assets/css/notice-attachments.css?v=20261118-ux" />
+  <link rel="stylesheet" href="assets/css/pd-accordion.css?v=20261204" />
   <link rel="stylesheet" href="assets/css/site-nav.css?v=20261204" />
   <script type="application/ld+json">
     {"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://www.yycenter.kr/#website", "url": "https://www.yycenter.kr/", "name": "양양군 농촌활성화지원센터", "inLanguage": "ko", "publisher": {"@id": "https://www.yycenter.kr/#organization"}}, {"@type": "Organization", "@id": "https://www.yycenter.kr/#organization", "name": "양양군 농촌활성화지원센터", "url": "https://www.yycenter.kr/", "logo": "https://www.yycenter.kr/images/logo-rural-center.png"}]}
@@ -3560,8 +3536,8 @@
       <!-- PD 섹션 -->
       <div class="pd-section-wrap" style="margin-top: 60px; border-top: 1px solid #eee; padding-top: 40px;">
         <h3 id="pd-section" style="font-size:1.2rem; margin-bottom:12px; scroll-margin-top:100px; font-weight: 700;">
-          PD
-          & 현장 코디네이터</h3>
+          PD &amp; 현장 코디네이터<span class="pd-count-badge" id="pd-count" hidden></span>
+        </h3>
         <p id="pd-year-subtitle" style="font-size:.9rem; color:#666; margin-bottom:20px; word-break: keep-all;">
           각 프로젝트를 이끄는 중간관리자이자 활동가로서, 주민과 현장을 연결하는 역할을 수행합니다.
         </p>
@@ -3570,10 +3546,11 @@
         <div class="teacher-filter" id="pd-year-tabs" style="margin-bottom:15px;"></div>
 
         <!-- 담당사업(프로젝트) 필터 -->
-        <div class="teacher-filter" id="pd-project-tabs" style="margin-bottom:20px;"></div>
+        <div class="teacher-filter" id="pd-project-tabs" style="margin-bottom:16px;"></div>
 
-        <!-- PD 카드 리스트 -->
-        <div class="teacher-grid" id="pd-list"></div>
+        <!-- PD 목록 (아코디언: 카드를 누르면 상세 소개가 펼쳐짐) -->
+        <p class="pd-accordion-hint">카드를 누르면 담당사업과 소개가 펼쳐집니다. 다시 누르면 접힙니다.</p>
+        <div class="pd-accordion" id="pd-list"></div>
       </div>
   </section>
 
@@ -4016,7 +3993,7 @@
   <script src="assets/js/notices.js?v=20261128" defer></script>
   <script src="assets/js/videos.js?v=20261030-1" defer></script>
   <script src="assets/js/programs.js?v=20260205d" defer></script>
-  <script src="assets/js/pd.js" defer></script>
+  <script src="assets/js/pd.js?v=20261204-accordion" defer></script>
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/board_contact.js" defer></script>
   <script src="assets/js/nav-fit.js" defer></script>
