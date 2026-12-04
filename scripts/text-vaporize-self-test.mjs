@@ -12,6 +12,7 @@ assert.match(headings[0], /주민이 지역의 변화를 함께 기획하고 실
 assert.match(headings[1], /주민이 주도하고 공동체가 성장하는 지속가능한 양양/);
 assert.ok(script);
 assert.match(html, /className = "text-vaporize-particle"/);
+assert.match(script, /addEventListener\("click"/);
 assert.match(html, /prefers-reduced-motion: reduce/);
 assert.doesNotMatch(html, /random-letter-swap|playSwap/);
 new Function(script);
