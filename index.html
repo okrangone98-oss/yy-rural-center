@@ -2623,7 +2623,8 @@
 
     .footer-logos img {
       height: 40px;
-      max-width: 180px;
+      /* 좁은 화면에서 로고가 자기 칸(그리드 트랙)을 넘어 페이지를 밀어내지 않도록 폭을 함께 제한 */
+      max-width: min(100%, 180px);
       width: auto;
       filter: none;
       opacity: 1;
@@ -2631,17 +2632,17 @@
 
     .footer-logos img.is-large {
       height: 80px;
-      max-width: 260px;
+      max-width: min(100%, 260px);
     }
 
     .footer-logos img.is-xlarge {
       height: 100px;
-      max-width: 300px;
+      max-width: min(100%, 300px);
     }
 
     .footer-logos img.is-rural-center {
       height: 56px;
-      max-width: 260px;
+      max-width: min(100%, 260px);
       filter: drop-shadow(0 4px 10px rgba(19, 67, 53, .08));
     }
 
@@ -3552,6 +3553,7 @@
         <p class="pd-accordion-hint">카드를 누르면 담당사업과 소개가 펼쳐집니다. 다시 누르면 접힙니다.</p>
         <div class="pd-accordion" id="pd-list"></div>
       </div>
+    </div>
   </section>
 
   <dialog id="notice-preview-modal" class="modal-backdrop" aria-labelledby="notice-preview-modal-title">
